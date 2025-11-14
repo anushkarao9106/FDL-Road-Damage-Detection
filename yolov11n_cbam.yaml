@@ -1,0 +1,46 @@
+# YOLOv11n + CBAM Custom Architecture (Minimal Arguments)
+# Ensure CBAM.py is placed in ultralytics/nn/modules/
+
+nc: 10
+names: ['D00', 'D01', 'D10', 'D11', 'D20', 'D40', 'D43', 'D44', 'D50', 'D0w0']
+
+# YOLOv8.0/9.0 backbone
+backbone:
+  # [from, repeats, module, args]
+  - [-1, 1, Conv, [64, 3, 2]]  # 0-P1/2
+  - [-1, 1, C2f, [128, 3, False]]  # 1-P2/4 (c2, n, shortcut)
+  - [-1, 1, CBAM, [128]]  # 2 - attention block
+  - [-1, 1, Conv, [128, 3, 2]]  # 3-P3/8
+  - [-1, 1, C2f, [256, 6, False]]  # 4
+  - [-1, 1, CBAM, [256]]  # 5 - attention block
+  - [-1, 1, Conv, [256, 3, 2]]  # 6-P4/16
+  - [-1, 1, C2f, [512, 6, False]]  # 7
+  - [-1, 1, CBAM, [512]]  # 8 - attention block
+  - [-1, 1, Conv, [512, 3, 2]]  # 9-P5/32
+  - [-1, 1, C2f, [1024, 3, False]]  # 10
+  - [-1, 1, CBAM, [1024]]  # 11 - attention block
+  - [-1, 1, SPPF, [1024, 5]]  # 12
+
+# YOLOv8.0/9.0 head
+head:
+  - [-1, 1, nn.Upsample, [None, 2, 'nearest']] # 13
+  - [[-1, 8], 1, Concat, [1]]  # 14 concat P4
+  - [-1, 1, C2f, [512, 3, False]]  # 15
+  - [-1, 1, CBAM, [512]] # 16
+
+  - [-1, 1, nn.Upsample, [None, 2, 'nearest']] # 17
+  - [[-1, 5], 1, Concat, [1]]  # 18 concat P3
+  - [-1, 1, C2f, [256, 3, False]]  # 19
+  - [-1, 1, CBAM, [256]] # 20
+
+  - [-1, 1, Conv, [256, 3, 2]] # 21
+  - [[-1, 15], 1, Concat, [1]]  # 22 concat P4
+  - [-1, 1, C2f, [512, 3, False]]  # 23
+  - [-1, 1, CBAM, [512]] # 24
+
+  - [-1, 1, Conv, [512, 3, 2]] # 25
+  - [[-1, 12], 1, Concat, [1]]  # 26 concat P5
+  - [-1, 1, C2f, [1024, 3, False]]  # 27
+  - [-1, 1, CBAM, [1024]] # 28
+
+  - [[20, 24, 28], 1, Detect, [nc]]  # Detect(P3, P4, P5)

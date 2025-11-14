@@ -1,0 +1,22 @@
+# RDD2022_India Dataset Configuration for YOLOv11 + CBAM
+
+# Base dataset path
+path: C:/Users/suma/Documents/clg internship - 2/India
+
+# Train, validation, and test image directories
+train: train/images
+val: val/images
+test: test/images
+
+# Class definitions
+names:
+  0: D00   # Longitudinal Crack
+  1: D10   # Transverse Crack
+  2: D20   # Alligator Crack
+  3: D40   # Pothole
+  4: D01   # Longitudinal construction joint or minor crack
+  5: D11   # Transverse construction joint or minor crack
+  6: D43   # Crosswalk blur or marking damage
+  7: D44   # Line blur or marking wear
+  8: D50   # Other/undefined damage
+  9: D0w0  # Unknown or miscellaneous damage
